@@ -1,0 +1,23 @@
+# Runtime settings. Environment variables override these values:
+#   SCALP_SETTINGS (path to this file), SCALP_MODEL, SCALP_DATA_DIR, SCALP_RUBRIC,
+#   TCGDEX_BASE_URL, TCGDEX_CONCURRENCY.
+# ANTHROPIC_API_KEY is read from the environment only. Never put it in this file.
+
+[tcgdex]
+base_url = "https://api.tcgdex.net/v2/en"   # keyless, no auth header
+concurrency = 8                              # lower if the logs show HTTP 429
+timeout_s = 15
+
+[paths]
+data_dir = "data"
+rubric = "config/scalpability_rubric.toml"
+
+[agent]
+model = "claude-opus-5-5"        # Claude model id; override with SCALP_MODEL
+max_tokens = 4096
+max_tool_rounds = 20             # safety cap on tool calls per owner message
+confirm_overrides = true         # ask y/N in the terminal before an override is logged
+api_timeout_s = 120
+api_max_retries = 2
+tool_result_max_chars = 60000    # tool results larger than this are truncated
+score_set_top_n = 10             # how many top cards score_set returns to the model

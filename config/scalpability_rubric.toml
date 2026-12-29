@@ -1,0 +1,129 @@
+# Scalpability Risk rubric (0-100). Additive points, clamped to [score.min, score.max].
+# Edit freely: the scorer reads everything from this file. Changing it changes
+# rubric_version's content hash, which is recorded with every score and override.
+
+rubric_version = "draft-1"
+
+[score]
+min = 0
+max = 100
+
+# ---------------------------------------------------------------------------
+# 1. Base score: rarity tier. Labels are matched lowercase, trimmed.
+# ---------------------------------------------------------------------------
+[rarity]
+default_tier = "unknown"      # used for any label not listed below (logged as a warning)
+
+[[rarity.tier]]
+id = "T0"
+points = 0
+labels = ["common", "uncommon"]
+
+[[rarity.tier]]
+id = "T1"
+points = 10
+labels = ["rare", "holo rare"]
+
+[[rarity.tier]]
+id = "T2"
+points = 20
+labels = ["double rare", "ace spec rare", "shiny rare"]
+
+[[rarity.tier]]
+id = "T3"
+points = 35
+labels = ["ultra rare", "illustration rare"]
+
+[[rarity.tier]]
+id = "T4"
+points = 40
+labels = ["hyper rare"]
+
+[[rarity.tier]]
+id = "T5"
+points = 60
+labels = ["special illustration rare", "secret rare", "black white rare", "mega hyper rare"]
+
+[[rarity.tier]]
+id = "promo"
+points = 10
+labels = ["promo"]
+
+[[rarity.tier]]
+id = "unknown"
+points = 10
+labels = []
+
+# ---------------------------------------------------------------------------
+# 2. Bonuses / penalties (added to the base score)
+# ---------------------------------------------------------------------------
+[bonus]
+# Numeric localId greater than set.cardCount.official (skipped when official == 0).
+secret_number = 5
+
+# Any variants_detailed[].foil value in special_foils (lowercase match). Applied once.
+special_foil = 5
+special_foils = ["gold", "masterball"]
+
+# Any dexId on the Pokemon watchlist (falls back to name match when dexId is missing). Applied once.
+chase_pokemon = 20
+
+# Any cameoDexIds on the Pokemon watchlist. Applied once, independent of chase_pokemon.
+cameo_pokemon = 5
+
+# Illustrator (lowercase, trimmed) on the illustrator watchlist.
+chase_illustrator = 10
+
+# category == "Trainer", unless the card's tier is listed in trainer_exempt_tiers.
+trainer_penalty = -10
+trainer_exempt_tiers = ["T5"]
+
+# ---------------------------------------------------------------------------
+# 3. Promo handling (applied after bonuses, before clamping)
+# ---------------------------------------------------------------------------
+[promo]
+cap = 30
+flag = "restockable?"
+# A card counts as promo if ANY of these hold:
+rarity_labels = ["promo"]
+official_count_zero = true                 # set.cardCount.official == 0
+set_name_suffixes = ["black star promos"]  # lowercase endswith match on set.name
+
+# ---------------------------------------------------------------------------
+# 4. Market price (off: often null for upcoming sets, highPrice has outliers)
+# ---------------------------------------------------------------------------
+[market]
+enabled = false
+source = "tcgplayer"         # only the per-finish marketPrice is ever read; highPrice never
+points_per_100_usd = 2
+max_points = 10
+
+# ---------------------------------------------------------------------------
+# Watchlists
+# ---------------------------------------------------------------------------
+[watchlist]
+# Names are the fallback when dexId is missing (e.g. me06 Mega Rayquaza).
+# Name match: lowercase card name contains the watchlist name as a whole word.
+pokemon = [
+  { dex = 6,   name = "charizard" },
+  { dex = 25,  name = "pikachu" },
+  { dex = 384, name = "rayquaza" },
+  { dex = 133, name = "eevee" },
+  { dex = 134, name = "vaporeon" },
+  { dex = 135, name = "jolteon" },
+  { dex = 136, name = "flareon" },
+  { dex = 196, name = "espeon" },
+  { dex = 197, name = "umbreon" },
+  { dex = 470, name = "leafeon" },
+  { dex = 471, name = "glaceon" },
+  { dex = 700, name = "sylveon" },
+]
+
+# Matched lowercase and trimmed.
+illustrators = [
+  "yashiro nanaco",
+  "akira egawa",
+  "danciao",
+  "kazuki minami",
+  "keiichiro ito",
+]
